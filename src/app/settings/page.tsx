@@ -25,13 +25,15 @@ export default function SettingsPage() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="border-b border-zinc-800 px-6 py-5">
+      <header className="page-header px-4 sm:px-6 py-4 sm:py-5 sticky top-0 z-20">
         <div className="max-w-2xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Settings size={20} className="text-zinc-400" />
+            <Settings size={17} style={{ color: '#00e8d8', flexShrink: 0 }} />
             <div>
-              <h1 className="text-lg font-semibold text-zinc-100">Settings</h1>
-              <p className="text-xs text-zinc-500 mt-0.5">Preferences stored locally in IndexedDB</p>
+              <h1 className="text-base sm:text-lg font-semibold text-zinc-100">Settings</h1>
+              <p className="text-xs mt-0.5 hidden sm:block font-mono" style={{ color: 'var(--muted)' }}>
+                // preferences stored locally in IndexedDB
+              </p>
             </div>
           </div>
           <Button
@@ -48,8 +50,8 @@ export default function SettingsPage() {
       <main className="flex-1 max-w-2xl mx-auto w-full px-6 py-8 flex flex-col gap-8">
         {/* Video */}
         <section className="flex flex-col gap-4">
-          <h2 className="text-xs font-semibold text-zinc-400 uppercase tracking-widest">Video</h2>
-          <div className="flex flex-col gap-4 p-5 rounded-xl border border-zinc-800 bg-zinc-900">
+          <h2 className="retro-heading">Video</h2>
+          <div className="section-card flex flex-col gap-4 p-5">
             <Select
               label="Scale"
               id="video-scale"
@@ -87,8 +89,8 @@ export default function SettingsPage() {
 
         {/* Audio */}
         <section className="flex flex-col gap-4">
-          <h2 className="text-xs font-semibold text-zinc-400 uppercase tracking-widest">Audio</h2>
-          <div className="flex flex-col gap-4 p-5 rounded-xl border border-zinc-800 bg-zinc-900">
+          <h2 className="retro-heading">Audio</h2>
+          <div className="section-card flex flex-col gap-4 p-5">
             <Slider
               label="Volume"
               id="volume"
@@ -111,8 +113,8 @@ export default function SettingsPage() {
 
         {/* Emulation */}
         <section className="flex flex-col gap-4">
-          <h2 className="text-xs font-semibold text-zinc-400 uppercase tracking-widest">Emulation</h2>
-          <div className="flex flex-col gap-4 p-5 rounded-xl border border-zinc-800 bg-zinc-900">
+          <h2 className="retro-heading">Emulation</h2>
+          <div className="section-card flex flex-col gap-4 p-5">
             <Toggle
               id="auto-save"
               label="Auto Save"

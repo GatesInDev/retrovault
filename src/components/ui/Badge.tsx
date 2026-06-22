@@ -9,10 +9,10 @@ interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const variantClasses: Record<BadgeVariant, string> = {
-  default: 'bg-zinc-800 text-zinc-300 border-zinc-700',
-  success: 'bg-green-500/10 text-green-400 border-green-500/20',
-  warning: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20',
-  error:   'bg-red-500/10 text-red-400 border-red-500/20',
+  default: 'bg-[rgba(0,232,216,0.08)] text-[#00e8d8] border-[rgba(0,232,216,0.22)]',
+  success: 'bg-[rgba(34,255,136,0.08)] text-[#22ff88] border-[rgba(34,255,136,0.22)]',
+  warning: 'bg-[rgba(240,168,0,0.08)] text-[#f0a800] border-[rgba(240,168,0,0.22)]',
+  error:   'bg-[rgba(240,34,117,0.08)] text-[#f02275] border-[rgba(240,34,117,0.22)]',
 };
 
 export function Badge({ variant = 'default', className, children, ...props }: BadgeProps) {
@@ -20,7 +20,7 @@ export function Badge({ variant = 'default', className, children, ...props }: Ba
     <span
       {...props}
       className={cn(
-        'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium',
+        'inline-flex items-center rounded border px-2 py-0.5 text-[10px] font-mono font-medium tracking-wide',
         variantClasses[variant],
         className
       )}

@@ -3,15 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  BookOpen,
-  Play,
-  Save,
-  Gamepad2,
-  Settings,
-  ChevronRight,
-  Zap,
-} from 'lucide-react';
+import { BookOpen, Play, Save, Gamepad2, Settings, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 import { useEmulatorStore } from '@/stores/emulatorStore';
 import { useGamepad } from '@/hooks/useGamepad';
@@ -25,10 +17,10 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { href: '/',         icon: <Play size={18} />,     label: 'Home' },
-  { href: '/library',  icon: <BookOpen size={18} />, label: 'Library' },
-  { href: '/controls', icon: <Gamepad2 size={18} />, label: 'Controls' },
-  { href: '/settings', icon: <Settings size={18} />, label: 'Settings' },
+  { href: '/',         icon: <Play size={17} />,     label: 'Home' },
+  { href: '/library',  icon: <BookOpen size={17} />, label: 'Library' },
+  { href: '/controls', icon: <Gamepad2 size={17} />, label: 'Controls' },
+  { href: '/settings', icon: <Settings size={17} />, label: 'Settings' },
 ];
 
 export function Sidebar() {
@@ -45,16 +37,22 @@ export function Sidebar() {
       onMouseEnter={() => setExpanded(true)}
       onMouseLeave={() => setExpanded(false)}
       className={cn(
-        'fixed left-0 top-0 bottom-0 z-40 flex flex-col',
-        'bg-zinc-950/95 backdrop-blur-sm border-r border-zinc-800/80',
+        'fixed left-0 top-0 bottom-0 z-40 flex flex-col glass-dark',
         'transition-all duration-200 ease-out',
         expanded ? 'w-[220px]' : 'w-[64px]'
       )}
+      style={{ borderRight: '1px solid rgba(80,80,160,0.18)' }}
     >
       {/* Logo */}
-      <div className="flex items-center h-16 px-4 border-b border-zinc-800 overflow-hidden">
-        <div className="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-lg bg-blue-600">
-          <Zap size={16} className="text-white" />
+      <div className="flex items-center h-16 px-4 overflow-hidden" style={{ borderBottom: '1px solid rgba(80,80,160,0.15)' }}>
+        <div
+          className="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-lg"
+          style={{
+            background: 'rgba(0,232,216,0.1)',
+            boxShadow: '0 0 14px rgba(0,232,216,0.3), inset 0 0 6px rgba(0,232,216,0.08)',
+          }}
+        >
+          <Zap size={15} style={{ color: '#00e8d8' }} />
         </div>
         <span
           className={cn(
@@ -68,7 +66,7 @@ export function Sidebar() {
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 py-4 flex flex-col gap-1 px-2">
+      <nav className="flex-1 py-4 flex flex-col gap-0.5 px-2">
         {NAV_ITEMS.map((item) => {
           const isActive = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
           return (
@@ -76,12 +74,16 @@ export function Sidebar() {
               <Link
                 href={item.href}
                 className={cn(
-                  'flex items-center gap-3 rounded-md px-2.5 py-2 text-sm font-medium',
-                  'transition-all duration-150 overflow-hidden',
-                  isActive
-                    ? 'bg-blue-500/15 text-blue-400'
-                    : 'text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200'
+                  'flex items-center gap-3 rounded-md px-2.5 py-2.5 text-sm font-medium overflow-hidden',
+                  'transition-all duration-150 relative'
                 )}
+                style={isActive ? {
+                  color: '#00e8d8',
+                  background: 'rgba(0,232,216,0.06)',
+                  boxShadow: 'inset 3px 0 0 #00e8d8',
+                } : {
+                  color: 'var(--muted)',
+                }}
               >
                 <span className="flex-shrink-0">{item.icon}</span>
                 <span
@@ -97,21 +99,25 @@ export function Sidebar() {
           );
         })}
 
-        {/* Current Game (if running) */}
+        {/* Now playing link */}
         {isRunning && (
           <Tooltip content={romName ?? 'Now Playing'} side="right">
             <Link
               href="/play"
               className={cn(
-                'flex items-center gap-3 rounded-md px-2.5 py-2 text-sm font-medium mt-2',
-                'transition-all duration-150 overflow-hidden',
-                pathname === '/play'
-                  ? 'bg-green-500/15 text-green-400'
-                  : 'text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200'
+                'flex items-center gap-3 rounded-md px-2.5 py-2.5 text-sm font-medium mt-2 overflow-hidden',
+                'transition-all duration-150 relative'
               )}
+              style={pathname === '/play' ? {
+                color: '#22ff88',
+                background: 'rgba(34,255,136,0.06)',
+                boxShadow: 'inset 3px 0 0 #22ff88',
+              } : {
+                color: 'var(--muted)',
+              }}
             >
               <span className="flex-shrink-0">
-                <Save size={18} />
+                <Save size={17} />
               </span>
               <span
                 className={cn(
@@ -126,51 +132,46 @@ export function Sidebar() {
         )}
       </nav>
 
-      {/* Status indicators */}
-      <div className="py-4 px-3 border-t border-zinc-800 flex flex-col gap-2">
-        {/* Emulator status */}
+      {/* Status */}
+      <div className="py-4 px-3 flex flex-col gap-2.5" style={{ borderTop: '1px solid rgba(80,80,160,0.15)' }}>
+        {/* Emulator status dot */}
         <div className="flex items-center gap-3 overflow-hidden">
           <span
             className={cn(
               'flex-shrink-0 h-2 w-2 rounded-full transition-all duration-500',
-              isRunning
-                ? 'bg-green-400 shadow-[0_0_8px_2px_rgba(74,222,128,0.5)] animate-pulse-dot'
-                : 'bg-zinc-700'
+              isRunning ? 'animate-pulse-dot' : ''
             )}
+            style={{
+              background: isRunning ? '#22ff88' : 'rgba(80,80,160,0.4)',
+              boxShadow: isRunning ? '0 0 6px rgba(34,255,136,0.8)' : 'none',
+            }}
           />
           <span
             className={cn(
-              'text-xs text-zinc-500 whitespace-nowrap transition-all duration-200',
+              'text-xs whitespace-nowrap font-mono transition-all duration-200',
               expanded ? 'opacity-100' : 'opacity-0 pointer-events-none'
             )}
+            style={{ color: 'var(--muted)' }}
           >
-            {isRunning ? (status === 'paused' ? 'Paused' : 'Running') : 'Idle'}
+            {isRunning ? (status === 'paused' ? 'PAUSED' : 'RUNNING') : 'IDLE'}
           </span>
         </div>
 
-        {/* Gamepad status */}
+        {/* Gamepad */}
         {isConnected && (
           <div className="flex items-center gap-3 overflow-hidden">
-            <Gamepad2 size={14} className="flex-shrink-0 text-blue-400" />
+            <Gamepad2 size={14} style={{ color: '#00e8d8', flexShrink: 0 }} />
             <span
               className={cn(
-                'text-xs text-zinc-500 whitespace-nowrap transition-all duration-200',
+                'text-xs whitespace-nowrap font-mono transition-all duration-200',
                 expanded ? 'opacity-100' : 'opacity-0 pointer-events-none'
               )}
+              style={{ color: 'var(--muted)' }}
             >
-              Gamepad connected
+              GAMEPAD ON
             </span>
           </div>
         )}
-
-        {/* Expand indicator */}
-        <ChevronRight
-          size={14}
-          className={cn(
-            'text-zinc-600 transition-transform duration-200 self-start',
-            expanded && 'rotate-180'
-          )}
-        />
       </div>
     </aside>
   );

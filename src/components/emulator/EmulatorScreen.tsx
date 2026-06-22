@@ -30,10 +30,14 @@ export function EmulatorScreen({ canvasRef, status, consoleId, className }: Emul
   return (
     <div
       className={cn(
-        'relative w-full flex items-center justify-center bg-black rounded-t-lg overflow-hidden',
-        'ring-1 ring-zinc-800',
+        'relative w-full flex items-center justify-center overflow-hidden scanlines crt-vignette',
+        'rounded-t-lg',
         className
       )}
+      style={{
+        background: '#000',
+        boxShadow: 'inset 0 0 0 1px rgba(0,232,216,0.12)',
+      }}
     >
       <div
         className="relative w-full"
@@ -44,54 +48,85 @@ export function EmulatorScreen({ canvasRef, status, consoleId, className }: Emul
           className={cn(
             'block w-full h-full',
             'transition-opacity duration-300',
-            status === 'running' ? 'opacity-100' : 'opacity-50'
+            status === 'running' ? 'opacity-100' : 'opacity-45'
           )}
           style={{ imageRendering: 'pixelated' }}
         />
 
         {/* Loading overlay */}
         {status === 'loading' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-zinc-950/90 gap-4 animate-fade-in">
-            <div className="relative">
-              <div className="h-12 w-12 rounded-full border-2 border-zinc-800" />
-              <div className="absolute inset-0 h-12 w-12 rounded-full border-2 border-t-blue-500 border-r-transparent border-b-transparent border-l-transparent animate-spin" />
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 animate-fade-in"
+            style={{ background: 'rgba(7,7,15,0.92)' }}>
+            <div className="relative h-12 w-12">
+              <div className="absolute inset-0 rounded-full" style={{ border: '1px solid rgba(0,232,216,0.12)' }} />
+              <div
+                className="absolute inset-0 rounded-full animate-spin"
+                style={{ border: '2px solid transparent', borderTopColor: '#00e8d8', borderRightColor: 'rgba(0,232,216,0.3)' }}
+              />
+              <div
+                className="absolute inset-[6px] rounded-full animate-spin"
+                style={{ border: '1px solid transparent', borderTopColor: '#f02275', animationDuration: '0.8s', animationDirection: 'reverse' }}
+              />
             </div>
             <div className="flex flex-col items-center gap-1">
-              <p className="text-sm font-medium text-zinc-300">Loading ROM</p>
-              <p className="text-xs text-zinc-600">Preparing emulator&hellip;</p>
+              <p className="text-sm font-mono" style={{ color: '#00e8d8' }}>LOADING ROM</p>
+              <p className="text-xs font-mono" style={{ color: 'var(--muted)' }}>initialising emulator&hellip;</p>
             </div>
           </div>
         )}
 
         {/* Paused overlay */}
         {status === 'paused' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 backdrop-blur-[2px] gap-3 animate-fade-in">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/20 animate-scale-in">
-              <Pause size={26} className="text-white" />
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 animate-fade-in"
+            style={{ background: 'rgba(7,7,15,0.65)', backdropFilter: 'blur(2px)' }}>
+            <div
+              className="flex h-16 w-16 items-center justify-center rounded-full animate-scale-in"
+              style={{
+                background: 'rgba(0,232,216,0.08)',
+                border: '1px solid rgba(0,232,216,0.2)',
+                boxShadow: '0 0 20px rgba(0,232,216,0.15)',
+              }}
+            >
+              <Pause size={26} style={{ color: '#00e8d8' }} />
             </div>
-            <p className="text-sm font-medium text-white/70 tracking-wide">Paused</p>
+            <p className="text-sm font-mono tracking-widest" style={{ color: 'rgba(0,232,216,0.7)' }}>PAUSED</p>
           </div>
         )}
 
         {/* Idle overlay */}
         {status === 'idle' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-zinc-950 gap-4 animate-fade-in">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-zinc-900 ring-1 ring-zinc-800">
-              <Play size={22} className="text-zinc-600 translate-x-0.5" />
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 animate-fade-in"
+            style={{ background: '#07070f' }}>
+            <div
+              className="flex h-16 w-16 items-center justify-center rounded-full"
+              style={{
+                background: 'rgba(0,232,216,0.06)',
+                border: '1px solid rgba(0,232,216,0.15)',
+              }}
+            >
+              <Play size={22} className="translate-x-0.5" style={{ color: 'rgba(0,232,216,0.4)' }} />
             </div>
-            <p className="text-zinc-600 text-sm">No game loaded</p>
+            <p className="text-sm font-mono tracking-widest" style={{ color: 'var(--muted)' }}>NO GAME LOADED</p>
           </div>
         )}
 
         {/* Error overlay */}
         {status === 'error' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-zinc-950/95 gap-4 animate-fade-in">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-red-500/10 ring-1 ring-red-500/20 animate-scale-in">
-              <AlertCircle size={28} className="text-red-400" />
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 animate-fade-in"
+            style={{ background: 'rgba(7,7,15,0.95)' }}>
+            <div
+              className="flex h-16 w-16 items-center justify-center rounded-full animate-scale-in"
+              style={{
+                background: 'rgba(240,34,117,0.08)',
+                border: '1px solid rgba(240,34,117,0.2)',
+                boxShadow: '0 0 20px rgba(240,34,117,0.15)',
+              }}
+            >
+              <AlertCircle size={28} style={{ color: '#f02275' }} />
             </div>
             <div className="text-center">
-              <p className="text-sm font-medium text-red-400">Emulator Error</p>
-              <p className="text-xs text-zinc-600 mt-1">Could not load the ROM</p>
+              <p className="text-sm font-mono" style={{ color: '#f02275' }}>EMULATOR ERROR</p>
+              <p className="text-xs font-mono mt-1" style={{ color: 'var(--muted)' }}>could not load the ROM</p>
             </div>
           </div>
         )}

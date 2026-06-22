@@ -18,13 +18,13 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   default:
-    'bg-blue-600 text-white hover:bg-blue-500 active:bg-blue-700 focus-visible:ring-blue-500 shadow-sm shadow-blue-900/30',
+    'bg-[#00e8d8] text-[#07070f] font-semibold hover:bg-[#22ede0] active:bg-[#00c8ba] focus-visible:ring-[#00e8d8]/50 shadow-[0_0_16px_rgba(0,232,216,0.35)] hover:shadow-[0_0_24px_rgba(0,232,216,0.55)]',
   ghost:
-    'bg-transparent text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100 active:bg-zinc-700',
+    'bg-transparent text-zinc-400 hover:bg-[rgba(80,80,160,0.12)] hover:text-zinc-100 active:bg-[rgba(80,80,160,0.2)]',
   outline:
-    'bg-transparent border border-zinc-700 text-zinc-300 hover:bg-zinc-800 hover:border-zinc-600 hover:text-zinc-100',
+    'bg-transparent border border-[rgba(80,80,160,0.3)] text-zinc-400 hover:border-[rgba(0,232,216,0.35)] hover:text-zinc-100 hover:bg-[rgba(0,232,216,0.05)]',
   destructive:
-    'bg-red-600 text-white hover:bg-red-500 active:bg-red-700 focus-visible:ring-red-500',
+    'bg-[#f02275] text-white hover:bg-[#f04080] active:bg-[#c01860] focus-visible:ring-[#f02275]/50 shadow-[0_0_16px_rgba(240,34,117,0.3)]',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
