@@ -46,7 +46,7 @@ export function Sidebar() {
       onMouseLeave={() => setExpanded(false)}
       className={cn(
         'fixed left-0 top-0 bottom-0 z-40 flex flex-col',
-        'bg-zinc-950 border-r border-zinc-800',
+        'bg-zinc-950/95 backdrop-blur-sm border-r border-zinc-800/80',
         'transition-all duration-200 ease-out',
         expanded ? 'w-[220px]' : 'w-[64px]'
       )}
@@ -132,8 +132,10 @@ export function Sidebar() {
         <div className="flex items-center gap-3 overflow-hidden">
           <span
             className={cn(
-              'flex-shrink-0 h-2 w-2 rounded-full transition-colors duration-300',
-              isRunning ? 'bg-green-400 shadow-[0_0_6px_1px_rgba(74,222,128,0.5)]' : 'bg-zinc-600'
+              'flex-shrink-0 h-2 w-2 rounded-full transition-all duration-500',
+              isRunning
+                ? 'bg-green-400 shadow-[0_0_8px_2px_rgba(74,222,128,0.5)] animate-pulse-dot'
+                : 'bg-zinc-700'
             )}
           />
           <span

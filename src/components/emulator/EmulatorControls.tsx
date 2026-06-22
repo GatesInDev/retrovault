@@ -61,12 +61,13 @@ export function EmulatorControls({
   return (
     <div
       className={cn(
-        'flex items-center gap-2 px-4 py-3',
-        'bg-zinc-900 border-t border-zinc-800 rounded-b-lg',
+        'flex items-center gap-1.5 px-3 py-2.5',
+        'bg-zinc-900/95 backdrop-blur-sm border-t border-zinc-800 rounded-b-lg',
+        'transition-all duration-200',
         className
       )}
     >
-      {/* Play / Pause */}
+      {/* Play / Pause — primary action */}
       <Tooltip content={isRunning ? 'Pause' : isPaused ? 'Resume' : 'Play'}>
         <Button
           variant="default"
@@ -74,68 +75,47 @@ export function EmulatorControls({
           aria-label={isRunning ? 'Pause' : 'Play'}
           disabled={!isActive}
           onClick={isRunning ? onPause : onPlay}
+          className="transition-all duration-150"
         >
-          {isRunning ? <Pause size={16} /> : <Play size={16} />}
+          <span className="transition-all duration-150">
+            {isRunning ? <Pause size={16} /> : <Play size={16} className="translate-x-px" />}
+          </span>
         </Button>
       </Tooltip>
 
       {/* Stop */}
       <Tooltip content="Stop">
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Stop"
-          disabled={!isActive}
-          onClick={onStop}
-        >
-          <Square size={16} />
+        <Button variant="ghost" size="icon" aria-label="Stop" disabled={!isActive} onClick={onStop}>
+          <Square size={15} />
         </Button>
       </Tooltip>
 
       {/* Reset */}
       <Tooltip content="Reset">
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Reset"
-          disabled={!isActive}
-          onClick={onReset}
-        >
-          <RotateCcw size={16} />
+        <Button variant="ghost" size="icon" aria-label="Reset" disabled={!isActive} onClick={onReset}>
+          <RotateCcw size={15} />
         </Button>
       </Tooltip>
 
-      <div className="h-6 w-px bg-zinc-800 mx-1" />
+      <Divider />
 
       {/* Save State */}
       <Tooltip content="Save State">
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Save state"
-          disabled={!isActive}
-          onClick={onSaveState}
-        >
-          <Save size={16} />
+        <Button variant="ghost" size="icon" aria-label="Save state" disabled={!isActive} onClick={onSaveState}>
+          <Save size={15} />
         </Button>
       </Tooltip>
 
       {/* Load State */}
       <Tooltip content="Load State">
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Load state"
-          disabled={!isActive}
-          onClick={onLoadState}
-        >
-          <FolderOpen size={16} />
+        <Button variant="ghost" size="icon" aria-label="Load state" disabled={!isActive} onClick={onLoadState}>
+          <FolderOpen size={15} />
         </Button>
       </Tooltip>
 
-      <div className="h-6 w-px bg-zinc-800 mx-1" />
+      <Divider />
 
-      {/* Fast Forward */}
+      {/* Fast Forward — highlight when active */}
       <Tooltip content={fastForward ? 'Normal Speed' : 'Fast Forward'}>
         <Button
           variant={fastForward ? 'default' : 'ghost'}
@@ -144,32 +124,29 @@ export function EmulatorControls({
           aria-pressed={fastForward}
           disabled={!isActive}
           onClick={onToggleFastForward}
+          className={cn(fastForward && 'animate-pulse-dot')}
         >
-          <Zap size={16} />
+          <Zap size={15} className={fastForward ? 'text-yellow-300' : ''} />
         </Button>
       </Tooltip>
 
       {/* Screenshot */}
       <Tooltip content="Screenshot">
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Take screenshot"
-          disabled={!isActive}
-          onClick={onScreenshot}
-        >
-          <Camera size={16} />
+        <Button variant="ghost" size="icon" aria-label="Take screenshot" disabled={!isActive} onClick={onScreenshot}>
+          <Camera size={15} />
         </Button>
       </Tooltip>
 
-      {/* Spacer */}
       <div className="flex-1" />
 
       {/* Volume */}
-      <div className="flex items-center gap-2 w-32">
+      <div className="flex items-center gap-1.5 w-28">
         <Tooltip content={settings.muted ? 'Unmute' : 'Mute'}>
           <Button variant="ghost" size="icon" aria-label="Toggle mute" onClick={toggleMute}>
-            {settings.muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+            {settings.muted
+              ? <VolumeX size={15} className="text-zinc-500" />
+              : <Volume2 size={15} />
+            }
           </Button>
         </Tooltip>
         <Slider
@@ -184,12 +161,12 @@ export function EmulatorControls({
         />
       </div>
 
-      <div className="h-6 w-px bg-zinc-800 mx-1" />
+      <Divider />
 
       {/* FPS */}
       <FPSCounter />
 
-      <div className="h-6 w-px bg-zinc-800 mx-1" />
+      <Divider />
 
       {/* Fullscreen */}
       <Tooltip content={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}>
@@ -199,9 +176,13 @@ export function EmulatorControls({
           aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
           onClick={toggleFullscreen}
         >
-          {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+          {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
         </Button>
       </Tooltip>
     </div>
   );
+}
+
+function Divider() {
+  return <div className="h-5 w-px bg-zinc-800 mx-0.5 flex-shrink-0" />;
 }

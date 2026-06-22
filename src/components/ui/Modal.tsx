@@ -26,17 +26,12 @@ const sizeClasses = {
 export function Modal({ open, onClose, title, description, children, size = 'md', className }: ModalProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
 
-  // Lock scroll and handle Escape
   useEffect(() => {
     if (!open) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', onKey);
-
     return () => {
       document.body.style.overflow = prevOverflow;
       document.removeEventListener('keydown', onKey);
@@ -48,29 +43,28 @@ export function Modal({ open, onClose, title, description, children, size = 'md'
   const content = (
     <div
       ref={overlayRef}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      onClick={(e) => {
-        if (e.target === overlayRef.current) onClose();
-      }}
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 animate-fade-in"
+      onClick={(e) => { if (e.target === overlayRef.current) onClose(); }}
     >
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
+      <div className="absolute inset-0 bg-black/75 backdrop-blur-md" />
 
-      {/* Dialog */}
+      {/* Dialog — slides up on mobile, scales in on desktop */}
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? 'modal-title' : undefined}
         className={cn(
-          'relative w-full rounded-xl border border-zinc-800 bg-zinc-900 shadow-2xl',
+          'relative w-full rounded-xl border border-zinc-800 bg-zinc-900 shadow-2xl shadow-black/50',
           'flex flex-col max-h-[90vh]',
+          'animate-slide-up sm:animate-scale-in',
           sizeClasses[size],
           className
         )}
       >
         {/* Header */}
         {(title || description) && (
-          <div className="flex items-start justify-between p-5 border-b border-zinc-800">
+          <div className="flex items-start justify-between p-5 border-b border-zinc-800/80">
             <div>
               {title && (
                 <h2 id="modal-title" className="text-base font-semibold text-zinc-100">

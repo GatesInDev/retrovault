@@ -159,7 +159,7 @@ function PlayPageInner() {
         className="flex-1 flex flex-col items-center justify-center p-4 gap-0 relative"
       >
         {/* Screen */}
-        <div className="w-full max-w-3xl flex flex-col relative">
+        <div className="w-full max-w-3xl flex flex-col relative animate-fade-in">
           <EmulatorScreen
             canvasRef={canvasRef}
             status={status}

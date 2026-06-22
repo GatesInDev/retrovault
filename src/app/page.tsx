@@ -28,11 +28,11 @@ export default function HomePage() {
 
       <main className="flex-1 max-w-6xl mx-auto w-full px-6 py-12">
         {/* Hero */}
-        <div className="mb-12 animate-fade-in">
-          <h1 className="text-4xl font-semibold tracking-tight text-zinc-100 mb-3">
+        <div className="mb-12">
+          <h1 className="text-4xl font-semibold tracking-tight text-zinc-100 mb-3 animate-fade-in">
             {APP_TAGLINE}
           </h1>
-          <p className="text-zinc-400 text-lg max-w-xl">
+          <p className="text-zinc-400 text-lg max-w-xl animate-fade-in" style={{ animationDelay: '60ms' }}>
             Pick a console, load a ROM, play instantly. Everything runs in your browser —
             no downloads, no accounts, no server calls.
           </p>
@@ -47,7 +47,7 @@ export default function HomePage() {
         </section>
 
         {/* Features footer */}
-        <section className="mt-16 grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <section className="mt-16 grid grid-cols-1 sm:grid-cols-3 gap-6 stagger-children">
           {[
             {
               title: 'Fully Local',
@@ -62,7 +62,7 @@ export default function HomePage() {
               desc: 'Plug in any USB or Bluetooth gamepad and play immediately via the Gamepad API.',
             },
           ].map((f) => (
-            <div key={f.title} className="flex flex-col gap-2 p-5 rounded-xl border border-zinc-800 bg-zinc-900">
+            <div key={f.title} className="animate-fade-in flex flex-col gap-2 p-5 rounded-xl border border-zinc-800 bg-zinc-900 hover:border-zinc-700 hover:bg-zinc-900/80 transition-colors duration-200">
               <h3 className="text-sm font-semibold text-zinc-200">{f.title}</h3>
               <p className="text-xs text-zinc-500 leading-relaxed">{f.desc}</p>
             </div>
