@@ -121,18 +121,20 @@ export abstract class BaseEJSAdapter extends BaseAdapter {
       window.EJS_gameName = this.romFile!.name;
       window.EJS_pathtodata = EJS_CDN;
       window.EJS_startOnLoaded = true;
+      // Disable EJS virtual gamepad — we supply our own TouchControls
+      (window as any).EJS_VirtualGamepad = false;
       // Hide EJS's native control bar — we provide our own controls
       window.EJS_Buttons = {
         playPause: false,
         restart: false,
         mute: false,
-        settings: true,   // keep: has core-specific options (filters, etc.)
-        fullscreen: false, // we handle this
+        settings: true,    // keep: core-specific options (filters, etc.)
+        fullscreen: false,  // we handle fullscreen
         saveState: false,
         loadState: false,
         gamepad: false,
         cheat: false,
-        volume: true,     // keep: handy quick access
+        volume: true,      // keep: quick access
         saveSavFiles: false,
         loadSavFiles: false,
         screenshot: false,
@@ -249,7 +251,7 @@ export abstract class BaseEJSAdapter extends BaseAdapter {
     const ejsKeys = [
       'EJS_player', 'EJS_core', 'EJS_gameUrl', 'EJS_gameName',
       'EJS_pathtodata', 'EJS_startOnLoaded', 'EJS_Buttons', 'EJS_ready',
-      'EJS_GameManager',
+      'EJS_GameManager', 'EJS_VirtualGamepad',
     ] as const;
     for (const key of ejsKeys) {
       try { delete (window as any)[key]; } catch { /* ignore */ }

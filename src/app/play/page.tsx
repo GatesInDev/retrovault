@@ -6,7 +6,7 @@ import dynamic from 'next/dynamic';
 import {
   ArrowLeft, Keyboard, Play, Pause, Square, RotateCcw,
   Save, FolderOpen, Zap, Camera, Maximize2, Minimize2,
-  Volume2, VolumeX,
+  Volume2, VolumeX, Gamepad2,
 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
@@ -132,26 +132,29 @@ function PlayPageInner() {
     <div
       ref={wrapperRef}
       className={cn(
-        'flex flex-col bg-zinc-950',
-        isFullscreen ? 'fixed inset-0 z-50' : 'min-h-screen'
+        'flex flex-col',
+        isFullscreen ? 'fixed inset-0 z-50 bg-black' : 'h-[100dvh] md:min-h-screen md:h-auto overflow-hidden'
       )}
+      style={{ background: isFullscreen ? '#000' : '#07070f' }}
     >
       {/* ── Top bar ── */}
       <header className={cn(
-        'flex items-center gap-2 px-3 py-2.5 border-b border-zinc-800/80 bg-zinc-950/95 backdrop-blur-sm flex-shrink-0',
+        'flex items-center gap-2 px-3 py-2.5 border-b flex-shrink-0 backdrop-blur-sm',
         isFullscreen && 'hidden'
-      )}>
+      )}
+        style={{ borderColor: 'rgba(0,232,216,0.1)', background: 'rgba(7,7,15,0.95)' }}
+      >
         <Link href="/">
           <Button variant="ghost" size="icon" aria-label="Back" className="h-8 w-8">
             <ArrowLeft size={16} />
           </Button>
         </Link>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-zinc-200 truncate leading-tight">
+          <p className="text-sm font-medium truncate leading-tight" style={{ color: 'rgba(255,255,255,0.88)' }}>
             {storeRomName ?? 'Emulator'}
           </p>
           {activeConsoleId && (
-            <p className="text-[10px] text-zinc-600 uppercase tracking-wide leading-tight">
+            <p className="text-[10px] font-mono uppercase tracking-widest leading-tight" style={{ color: 'var(--muted)' }}>
               {activeConsoleId}
             </p>
           )}
@@ -179,23 +182,24 @@ function PlayPageInner() {
 
       {/* ── Error banner ── */}
       {loadError && (
-        <div className="mx-3 mt-3 p-3 rounded-lg bg-red-500/10 border border-red-500/25 text-red-400 text-sm flex items-center justify-between gap-3 animate-fade-in flex-shrink-0">
-          <span className="text-xs">{loadError}</span>
-          <Link href="/" className="text-xs underline whitespace-nowrap hover:text-red-300">Go home</Link>
+        <div className="mx-3 mt-3 p-3 rounded-lg flex items-center justify-between gap-3 animate-fade-in flex-shrink-0"
+          style={{ background: 'rgba(240,34,117,0.08)', border: '1px solid rgba(240,34,117,0.25)', color: '#f02275' }}>
+          <span className="text-xs font-mono">{loadError}</span>
+          <Link href="/" className="text-xs underline whitespace-nowrap font-mono" style={{ color: '#f02275' }}>Go home</Link>
         </div>
       )}
 
       {/* ── Canvas ── */}
       <div className={cn(
-        'flex-shrink-0 w-full bg-black',
-        isFullscreen && 'flex-1 flex items-center justify-center'
+        'w-full bg-black',
+        isFullscreen ? 'flex-1 flex items-center justify-center' : 'flex-shrink-0'
       )}>
         <div
           className={cn(
             'w-full',
             isFullscreen ? 'h-full flex items-center justify-center' : ''
           )}
-          style={!isFullscreen ? { aspectRatio, maxHeight: '55vh' } : {}}
+          style={!isFullscreen ? { aspectRatio, maxHeight: '50vh' } : {}}
         >
           <EmulatorScreen
             canvasRef={canvasRef}
@@ -208,7 +212,9 @@ function PlayPageInner() {
 
       {/* ── Desktop controls bar (hidden on mobile) ── */}
       {!isFullscreen && (
-        <div className="hidden md:flex items-center gap-1.5 px-3 py-2.5 bg-zinc-900/95 border-b border-zinc-800 flex-shrink-0">
+        <div className="hidden md:flex items-center gap-1.5 px-3 py-2.5 border-b flex-shrink-0"
+          style={{ background: 'rgba(12,12,24,0.98)', borderColor: 'rgba(0,232,216,0.08)' }}
+        >
           <DesktopControls
             status={status}
             fastForward={fastForward}
@@ -227,18 +233,20 @@ function PlayPageInner() {
 
       {/* ── Mobile quick-action bar ── */}
       {!isFullscreen && (
-        <div className="flex md:hidden items-center justify-between px-3 py-2 bg-zinc-900/95 border-b border-zinc-800 flex-shrink-0">
+        <div className="flex md:hidden items-center justify-between px-3 py-2 border-b flex-shrink-0"
+          style={{ background: 'rgba(12,12,24,0.98)', borderColor: 'rgba(0,232,216,0.08)' }}
+        >
           {/* Left: play/pause + stop */}
           <div className="flex items-center gap-2">
             <button
               aria-label={isRunning ? 'Pause' : 'Play'}
               disabled={!isActive}
               onClick={isRunning ? pause : resume}
-              className={cn(
-                'flex h-9 w-9 items-center justify-center rounded-lg transition-all duration-150 active:scale-90',
-                'disabled:opacity-40',
-                isRunning ? 'bg-zinc-800 text-zinc-200' : 'bg-blue-600 text-white shadow-sm shadow-blue-900/50'
-              )}
+              className="flex h-9 w-9 items-center justify-center rounded-lg transition-all duration-150 active:scale-90 disabled:opacity-40"
+              style={isRunning
+                ? { background: 'rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.8)' }
+                : { background: '#00e8d8', color: '#07070f', boxShadow: '0 0 14px rgba(0,232,216,0.4)' }
+              }
             >
               {isRunning ? <Pause size={16} /> : <Play size={16} className="translate-x-px" />}
             </button>
@@ -265,20 +273,21 @@ function PlayPageInner() {
             <button
               aria-label="Toggle touch controls"
               onClick={() => setShowMobileControls(v => !v)}
-              className={cn(
-                'flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold transition-all duration-150 active:scale-90',
-                showMobileControls ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' : 'bg-zinc-800 text-zinc-500'
-              )}
+              className="flex h-8 w-8 items-center justify-center rounded-lg transition-all duration-150 active:scale-90"
+              style={showMobileControls
+                ? { background: 'rgba(0,232,216,0.1)', color: '#00e8d8', border: '1px solid rgba(0,232,216,0.3)', boxShadow: '0 0 8px rgba(0,232,216,0.2)' }
+                : { background: 'rgba(255,255,255,0.05)', color: 'rgba(255,255,255,0.35)' }
+              }
             >
-              🎮
+              <Gamepad2 size={15} />
             </button>
           </div>
         </div>
       )}
 
       {/* ── Mobile touch controls ── */}
-      {!isFullscreen && showMobileControls && (
-        <div className="flex-shrink-0 md:hidden animate-slide-up">
+      {!isFullscreen && (
+        <div className={cn('flex-shrink-0 md:hidden', showMobileControls ? 'animate-slide-up' : 'hidden')}>
           <TouchControls
             onButtonDown={() => {}}
             onButtonUp={() => {}}
@@ -288,9 +297,11 @@ function PlayPageInner() {
 
       {/* ── Keyboard shortcuts panel (desktop) ── */}
       {showShortcuts && (
-        <div className="hidden md:block absolute top-16 right-4 z-20 bg-zinc-900 border border-zinc-800 rounded-xl p-4 w-60 shadow-xl animate-scale-in">
-          <h3 className="text-xs font-semibold text-zinc-300 mb-3 uppercase tracking-wider">Shortcuts</h3>
-          <div className="flex flex-col gap-1.5 text-xs text-zinc-400">
+        <div className="hidden md:block absolute top-16 right-4 z-20 rounded-xl p-4 w-60 shadow-xl animate-scale-in"
+          style={{ background: 'rgba(12,12,24,0.98)', border: '1px solid rgba(0,232,216,0.12)', backdropFilter: 'blur(12px)' }}
+        >
+          <h3 className="text-xs font-mono uppercase tracking-widest mb-3" style={{ color: '#00e8d8' }}>Shortcuts</h3>
+          <div className="flex flex-col gap-1.5 text-xs font-mono" style={{ color: 'var(--muted)' }}>
             {[
               ['P', 'Pause / Resume'],
               ['R', 'Reset'],
@@ -301,7 +312,9 @@ function PlayPageInner() {
             ].map(([key, label]) => (
               <div key={key} className="flex items-center justify-between">
                 <span>{label}</span>
-                <kbd className="px-1.5 py-0.5 rounded bg-zinc-800 border border-zinc-700 font-mono text-zinc-300 text-[10px]">{key}</kbd>
+                <kbd className="px-1.5 py-0.5 rounded font-mono text-[10px]"
+                  style={{ background: 'rgba(0,232,216,0.07)', border: '1px solid rgba(0,232,216,0.18)', color: '#00e8d8' }}
+                >{key}</kbd>
               </div>
             ))}
           </div>
@@ -334,11 +347,11 @@ function MobileIconBtn({
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className={cn(
-        'flex h-8 w-8 items-center justify-center rounded-lg transition-all duration-150 active:scale-90',
-        'disabled:opacity-40 disabled:pointer-events-none',
-        active ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' : 'bg-zinc-800 text-zinc-400 hover:text-zinc-200'
-      )}
+      className="flex h-8 w-8 items-center justify-center rounded-lg transition-all duration-150 active:scale-90 disabled:opacity-40 disabled:pointer-events-none"
+      style={active
+        ? { background: 'rgba(0,232,216,0.1)', color: '#00e8d8', border: '1px solid rgba(0,232,216,0.3)', boxShadow: '0 0 8px rgba(0,232,216,0.2)' }
+        : { background: 'rgba(255,255,255,0.05)', color: 'rgba(255,255,255,0.45)' }
+      }
     >
       <Icon size={15} />
     </button>
@@ -346,7 +359,7 @@ function MobileIconBtn({
 }
 
 function Divider() {
-  return <div className="h-5 w-px bg-zinc-800 mx-0.5 flex-shrink-0" />;
+  return <div className="h-5 w-px mx-0.5 flex-shrink-0" style={{ background: 'rgba(0,232,216,0.1)' }} />;
 }
 
 function DesktopControls({
@@ -401,10 +414,11 @@ function DesktopControls({
 export default function PlayPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-zinc-950">
+      <div className="min-h-screen flex items-center justify-center" style={{ background: '#07070f' }}>
         <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 rounded-full border-2 border-t-blue-500 border-zinc-800 animate-spin" />
-          <p className="text-zinc-600 text-sm">Loading&hellip;</p>
+          <div className="h-8 w-8 rounded-full animate-spin"
+            style={{ border: '2px solid rgba(0,232,216,0.15)', borderTopColor: '#00e8d8' }} />
+          <p className="text-sm font-mono" style={{ color: 'var(--muted)' }}>LOADING&hellip;</p>
         </div>
       </div>
     }>
