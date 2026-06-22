@@ -3,7 +3,7 @@ import type { AppSettings } from '@/types/settings';
 export const APP_NAME = 'RetroVault';
 export const APP_TAGLINE = 'Your games. Your rules. Locally.';
 export const DB_NAME = 'emulators-db';
-export const DB_VERSION = 3;
+export const DB_VERSION = 4;
 
 export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'dark',

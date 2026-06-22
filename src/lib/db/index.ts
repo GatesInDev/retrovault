@@ -3,6 +3,13 @@ import type { ROMEntry, SaveStateEntry } from '@/types/library';
 import type { AppSettings } from '@/types/settings';
 import { DB_NAME, DB_VERSION, DEFAULT_SETTINGS } from '@/lib/constants';
 
+interface ROMDataEntry {
+  id: string;
+  data: ArrayBuffer;
+  fileName: string;
+  mimeType: string;
+}
+
 interface EmulatorDB {
   roms: {
     key: string;
@@ -17,6 +24,10 @@ interface EmulatorDB {
   settings: {
     key: string;
     value: { id: string; data: AppSettings };
+  };
+  'rom-data': {
+    key: string;
+    value: ROMDataEntry;
   };
 }
 
@@ -40,11 +51,9 @@ function getDB(): Promise<IDBPDatabase<EmulatorDB>> {
 
           db.createObjectStore('settings', { keyPath: 'id' });
         }
-        if (oldVersion < 2) {
-          // Migration placeholder
-        }
-        if (oldVersion < 3) {
-          // Migration placeholder
+        if (oldVersion < 4) {
+          // Store for actual ROM binary data
+          db.createObjectStore('rom-data', { keyPath: 'id' });
         }
       },
     });
@@ -89,11 +98,37 @@ export async function updateROM(rom: Partial<Omit<ROMEntry, 'saveStates'>> & { i
 export async function deleteROM(id: string): Promise<void> {
   const db = await getDB();
   await db.delete('roms', id);
-  // Also delete all save states for this ROM
+  // Also delete binary data and all save states for this ROM
   const saveStates = await db.getAllFromIndex('save-states', 'by-romId', id);
   const tx = db.transaction('save-states', 'readwrite');
   await Promise.all(saveStates.map((ss) => tx.store.delete(ss.id)));
   await tx.done;
+  await deleteROMData(id);
+}
+
+// ─── ROM Binary Data ─────────────────────────────────────────────────────────
+
+export async function getROMData(id: string): Promise<File | undefined> {
+  const db = await getDB();
+  const entry = await db.get('rom-data', id);
+  if (!entry) return undefined;
+  return new File([entry.data], entry.fileName, { type: entry.mimeType });
+}
+
+export async function setROMData(id: string, file: File): Promise<void> {
+  const db = await getDB();
+  const buffer = await file.arrayBuffer();
+  await db.put('rom-data', {
+    id,
+    data: buffer,
+    fileName: file.name,
+    mimeType: file.type || 'application/octet-stream',
+  });
+}
+
+export async function deleteROMData(id: string): Promise<void> {
+  const db = await getDB();
+  await db.delete('rom-data', id);
 }
 
 // ─── Save States ─────────────────────────────────────────────────────────────

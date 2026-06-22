@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef } from 'react';
 import { useLibraryStore } from '@/stores/libraryStore';
+import { setROMData, deleteROMData } from '@/lib/db';
 import type { ROMEntry } from '@/types/library';
 
 export type SortKey = 'name' | 'lastPlayed' | 'addedAt' | 'playCount';
@@ -33,15 +34,19 @@ export function useLibrary(): UseLibraryReturn {
       const id = `rom-${Date.now()}-${Math.random().toString(36).slice(2)}`;
       const name = file.name.replace(/\.[^.]+$/, '');
 
-      await store.addROM({
-        id,
-        name,
-        consoleId,
-        fileName: file.name,
-        fileSize: file.size,
-        addedAt: Date.now(),
-        playCount: 0,
-      });
+      // Store metadata and binary data together
+      await Promise.all([
+        store.addROM({
+          id,
+          name,
+          consoleId,
+          fileName: file.name,
+          fileSize: file.size,
+          addedAt: Date.now(),
+          playCount: 0,
+        }),
+        setROMData(id, file),
+      ]);
 
       return id;
     },
@@ -50,7 +55,10 @@ export function useLibrary(): UseLibraryReturn {
 
   const removeROM = useCallback(
     async (id: string) => {
-      await store.removeROM(id);
+      await Promise.all([
+        store.removeROM(id),
+        deleteROMData(id),
+      ]);
     },
     [store]
   );

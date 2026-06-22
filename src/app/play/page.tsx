@@ -12,7 +12,7 @@ import { TouchControls } from '@/components/emulator/TouchControls';
 import { useEmulator } from '@/hooks/useEmulator';
 import { useEmulatorStore } from '@/stores/emulatorStore';
 import { useLibraryStore } from '@/stores/libraryStore';
-import { getROM } from '@/lib/db';
+import { getROM, getROMData } from '@/lib/db';
 import { cn } from '@/lib/utils/cn';
 
 // Lazy-load the canvas screen component (no SSR — uses browser APIs)
@@ -29,8 +29,10 @@ function PlayPageInner() {
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const loadStartedRef = useRef(false);
   const [saveStateOpen, setSaveStateOpen] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const {
     status, fastForward,
@@ -42,27 +44,32 @@ function PlayPageInner() {
   const storeRomName   = useEmulatorStore((s) => s.currentROMName);
   const storeStatus    = useEmulatorStore((s) => s.status);
 
-  // Load ROM on mount if params present and nothing running
+  // Load ROM on mount — retrieve file bytes from IndexedDB and start emulator
   useEffect(() => {
     if (!consoleId || !romId) return;
-    if (storeStatus === 'running' || storeStatus === 'paused') return; // already loaded
+    if (loadStartedRef.current) return;
+    if (storeStatus === 'running' || storeStatus === 'paused') return;
+
+    loadStartedRef.current = true;
 
     (async () => {
       try {
-        // Try to get file from library store
-        // Since we only store metadata (not the actual file), we need the user to have
-        // navigated here via ConsoleCard (which sets the file) or library (which re-opens picker)
-        // For the library flow where file isn't available, show a file picker
-        const rom = await getROM(romId);
+        const [rom, file] = await Promise.all([getROM(romId), getROMData(romId)]);
+
         if (!rom) {
           router.replace('/');
           return;
         }
-        // We can't re-open the file from IndexedDB without the File object.
-        // Show a notice to re-select the file.
-        // In a full implementation, you'd store the file data in IDB too.
-      } catch {
-        router.replace('/');
+
+        if (!file) {
+          setLoadError('ROM file not found in local storage. Please re-add it from the home screen.');
+          return;
+        }
+
+        await load(file, consoleId, romId);
+      } catch (err) {
+        console.error('[PlayPage] failed to load ROM:', err);
+        setLoadError(err instanceof Error ? err.message : 'Failed to load ROM');
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -135,6 +142,16 @@ function PlayPageInner() {
           <Keyboard size={16} />
         </Button>
       </header>
+
+      {/* Error state */}
+      {loadError && (
+        <div className="mx-4 mt-4 p-4 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm flex items-start gap-3">
+          <span className="flex-1">{loadError}</span>
+          <Link href="/" className="underline whitespace-nowrap hover:text-red-300">
+            Go home
+          </Link>
+        </div>
+      )}
 
       {/* Main area */}
       <div
