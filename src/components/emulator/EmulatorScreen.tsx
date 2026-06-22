@@ -55,7 +55,7 @@ export function EmulatorScreen({ canvasRef, status, consoleId, className }: Emul
 
         {/* Loading overlay */}
         {status === 'loading' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 animate-fade-in"
+          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-5 animate-fade-in"
             style={{ background: 'rgba(7,7,15,0.92)' }}>
             <div className="relative h-12 w-12">
               <div className="absolute inset-0 rounded-full" style={{ border: '1px solid rgba(0,232,216,0.12)' }} />
@@ -77,7 +77,7 @@ export function EmulatorScreen({ canvasRef, status, consoleId, className }: Emul
 
         {/* Paused overlay */}
         {status === 'paused' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 animate-fade-in"
+          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 animate-fade-in"
             style={{ background: 'rgba(7,7,15,0.65)', backdropFilter: 'blur(2px)' }}>
             <div
               className="flex h-16 w-16 items-center justify-center rounded-full animate-scale-in"
@@ -95,7 +95,7 @@ export function EmulatorScreen({ canvasRef, status, consoleId, className }: Emul
 
         {/* Idle overlay */}
         {status === 'idle' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 animate-fade-in"
+          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 animate-fade-in"
             style={{ background: '#07070f' }}>
             <div
               className="flex h-16 w-16 items-center justify-center rounded-full"
@@ -112,7 +112,7 @@ export function EmulatorScreen({ canvasRef, status, consoleId, className }: Emul
 
         {/* Error overlay */}
         {status === 'error' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 animate-fade-in"
+          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 animate-fade-in"
             style={{ background: 'rgba(7,7,15,0.95)' }}>
             <div
               className="flex h-16 w-16 items-center justify-center rounded-full animate-scale-in"
